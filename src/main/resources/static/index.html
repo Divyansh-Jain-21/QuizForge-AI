@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizForge AI — Interactive MCQ Quiz Generator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Celebratory Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Dynamic Figma-Style Collage Background -->
+  <div id="collageLayer" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <div id="collageCardsContainer"></div>
+    <div class="collage-scrim"></div>
+  </div>
+
+  <!-- Glassmorphic Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" id="brandBtn" class="brand-btn" title="Back to Home">
+        <div class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">QuizForge AI</div>
+          <div class="brand-sub">Powered by Gemini</div>
+        </div>
+      </button>
+
+      <div class="header-actions">
+        <div id="headerScorePill" class="score-pill">
+          <span>Score: <span id="headerScoreVal">0</span>/<span id="headerTotalVal">10</span></span>
+        </div>
+
+        <button type="button" id="collageToggle" class="icon-btn" title="Toggle Collage Background">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+          <span class="btn-label">Collage BG</span>
+        </button>
+
+        <button type="button" id="themeToggle" class="icon-btn square" aria-label="Toggle dark mode" title="Toggle Light/Dark Mode">
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main-container">
+    <!-- VIEW 1: SETUP SCREEN -->
+    <section id="setupView" class="view active">
+      <div class="hero">
+        <div class="hero-pill">
+          <span class="hero-pill-dot"></span>
+          <span>10-Question Interactive Quiz</span>
+        </div>
+        <h1 class="hero-title">
+          Test your knowledge on <span class="gradient-text">any topic</span>
+        </h1>
+        <p class="hero-subtitle">
+          Pick a subject, choose your difficulty level, and watch the moodboard transform as Gemini crafts 10 tailored MCQs.
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <form id="quizForm" class="form-stack">
+          <div>
+            <div class="label-row">
+              <label for="topicInput" class="field-label">What topic would you like to be quizzed on?</label>
+              <span class="theme-badge">
+                <span class="theme-badge-dot"></span>
+                <span id="activeThemeName">Space & Astronomy</span>
+              </span>
+            </div>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="topicInput"
+                class="text-input"
+                placeholder="e.g., Space & Astronomy, World History, Cinema, Quantum Physics..."
+                required
+              />
+            </div>
+
+            <div class="chips-wrap" id="topicChips">
+              <button type="button" class="topic-chip active" data-topic="Space & Astronomy">Space & Astronomy</button>
+              <button type="button" class="topic-chip" data-topic="World History">World History</button>
+              <button type="button" class="topic-chip" data-topic="Human Biology">Human Biology</button>
+              <button type="button" class="topic-chip" data-topic="JavaScript & Web Dev">JavaScript & Web Dev</button>
+              <button type="button" class="topic-chip" data-topic="Cinema & Pop Culture">Cinema & Pop Culture</button>
+              <button type="button" class="topic-chip" data-topic="Geography">Geography</button>
+              <button type="button" class="topic-chip" data-topic="Quantum Physics">Quantum Physics</button>
+            </div>
+          </div>
+
+          <!-- Optional User Gemini API Key (keeps the .exe 100% free & key-less) -->
+          <div>
+            <div class="label-row">
+              <label for="apiKeyInput" class="field-label">Gemini API Key (Free)</label>
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:var(--accent-1);text-decoration:none;">
+                Get free key ↗
+              </a>
+            </div>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+                </svg>
+              </span>
+              <input
+                type="password"
+                id="apiKeyInput"
+                class="text-input"
+                placeholder="Paste your free Gemini API key (saved locally on this PC)"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="label-row">
+              <span class="field-label">Select Difficulty Level</span>
+            </div>
+            <div class="diff-grid">
+              <label class="diff-option">
+                <input type="radio" name="difficulty" value="Easy" class="sr-only" />
+                <div class="diff-card">
+                  <span class="diff-emoji">🌱</span>
+                  <span class="diff-name">Easy</span>
+                  <span class="diff-desc">Core basics</span>
+                </div>
+              </label>
+
+              <label class="diff-option">
+                <input type="radio" name="difficulty" value="Medium" class="sr-only" checked />
+                <div class="diff-card">
+                  <span class="diff-emoji">⚡</span>
+                  <span class="diff-name">Medium</span>
+                  <span class="diff-desc">Applied concepts</span>
+                </div>
+              </label>
+
+              <label class="diff-option">
+                <input type="radio" name="difficulty" value="Hard" class="sr-only" />
+                <div class="diff-card">
+                  <span class="diff-emoji">🔥</span>
+                  <span class="diff-name">Hard</span>
+                  <span class="diff-desc">Expert mastery</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" id="generateBtn" class="btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/>
+            </svg>
+            <span>Generate 10-Question Quiz</span>
+          </button>
+        </form>
+
+        <div id="setupError" class="error-banner" role="alert"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: LOADING SCREEN -->
+    <section id="loadingView" class="view">
+      <div class="glass-card loading-card">
+        <div class="spinner-ring"></div>
+        <h2 class="loading-title">Crafting Your 10-Question Quiz...</h2>
+        <p id="loadingSubtext" class="loading-sub">
+          Asking Gemini to generate questions and detailed explanations.
+        </p>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ACTIVE QUIZ SCREEN -->
+    <section id="quizView" class="view">
+      <div class="quiz-meta">
+        <div class="meta-badges">
+          <span id="quizTopicBadge" class="badge">Topic</span>
+          <span id="quizDiffBadge" class="badge medium">Medium</span>
+        </div>
+        <span class="badge">Question <strong id="currentQNum">1</strong> of <strong id="totalQNum">10</strong></span>
+      </div>
+
+      <div class="progress-track">
+        <div id="progressBar" class="progress-fill"></div>
+      </div>
+
+      <div class="glass-card">
+        <h2 id="questionText" class="question-text">Question loads here</h2>
+
+        <div id="optionsList" class="options-list"></div>
+
+        <div id="explanationBox" class="explanation-box">
+          <div class="explanation-title">Explanation</div>
+          <p id="explanationText"></p>
+        </div>
+
+        <div class="quiz-footer">
+          <button type="button" id="quitQuizBtn" class="btn-ghost">Quit Quiz</button>
+          <button type="button" id="nextBtn" class="btn-primary auto-width" disabled>
+            <span id="nextBtnText">Next Question</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: RESULTS & REVIEW SCREEN -->
+    <section id="resultsView" class="view">
+      <div class="glass-card results-hero">
+        <div class="trophy-circle">🏆</div>
+        <h2 id="resultHeadline" class="hero-title" style="font-size: 30px;">Quiz Complete!</h2>
+        <p id="resultSubtext" class="hero-subtitle">Here is how you performed on your quiz.</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="finalScore" class="stat-value gradient-text">0/10</div>
+            <div class="stat-label">Score</div>
+          </div>
+          <div class="stat-box">
+            <div id="finalAccuracy" class="stat-value" style="color: #10b981;">0%</div>
+            <div class="stat-label">Accuracy</div>
+          </div>
+          <div class="stat-box">
+            <div id="finalDifficulty" class="stat-value" style="font-size: 18px; padding-top: 4px;">Medium</div>
+            <div class="stat-label">Level</div>
+          </div>
+        </div>
+
+        <div class="results-actions">
+          <button type="button" id="restartSameBtn" class="btn-secondary">↻ Retry Same Quiz</button>
+          <button type="button" id="newQuizBtn" class="btn-primary auto-width">+ Generate New Quiz</button>
+        </div>
+      </div>
+
+      <h3 class="review-heading">Answer Breakdown</h3>
+      <div id="reviewList" class="review-list"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
